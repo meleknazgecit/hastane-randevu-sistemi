@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasta Paneli | Hastane Randevu Sistemi</title>
+    <link rel="stylesheet" href="/css/style.css?v=2">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-brand">
+        <h1>Hasta Randevu Paneli</h1>
+        <span id="hastaUstBilgi">Yükleniyor...</span>
+    </div>
+    <div class="topbar-user">
+        <span id="kullaniciEtiket"></span>
+        <button class="btn btn-outline btn-sm" style="color:#fff; border-color:#fff;" onclick="API.cikisYap()">Çıkış</button>
+    </div>
+</header>
+
+<main class="container">
+    <div id="hastaMesaj" class="alert"></div>
+
+    <div class="tabs" id="hastaTabs">
+        <button class="tab-btn active" data-tab="randevuAlPanel">Randevu Al</button>
+        <button class="tab-btn" data-tab="randevularimPanel">Randevularım</button>
+        <button class="tab-btn" data-tab="doktorAraPanel">Doktor Arama</button>
+        <button class="tab-btn" data-tab="profilPanel">Profilim</button>
+        <button class="tab-btn" data-tab="bildirimPanel">Bildirimler</button>
+    </div>
+
+    <section id="randevuAlPanel" class="card tab-panel active">
+        <h2 class="card-title">Yeni Randevu Oluştur</h2>
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="rBrans">Branş Seçimi</label>
+                <select id="rBrans"></select>
+            </div>
+            <div class="form-group">
+                <label for="rDoktor">Doktor Seçimi</label>
+                <select id="rDoktor"></select>
+            </div>
+            <div class="form-group">
+                <label for="rTarih">Tarih</label>
+                <input id="rTarih" type="date">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="rStrateji">Slot Hesaplama Stratejisi</label>
+                <select id="rStrateji"></select>
+            </div>
+            <div class="form-group">
+                <label for="rSikayet">Şikayet / Başvuru Nedeni (İsteğe Bağlı)</label>
+                <input id="rSikayet" placeholder="Örn: Baş ağrısı, kontrol...">
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="musaitSlotlariYukle()">Müsait Saatleri Getir</button>
+
+        <div style="margin-top: 16px;">
+            <label style="font-size:13px; font-weight:600;">Seçilen Doktorun Müsait Saatleri:</label>
+            <div id="slotListesi" class="slot-grid">
+                <span class="muted">Doktor ve tarih seçerek müsait saatleri listeleyin.</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-accent" onclick="randevuOlustur()">Randevu Oluştur</button>
+        </div>
+    </section>
+
+    <section id="randevularimPanel" class="tab-panel">
+        <div class="card">
+            <h2 class="card-title">Mevcut Randevularım (Planlandı / Onaylandı)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Kod</th><th>Tarih</th><th>Saat</th><th>Branş</th><th>Doktor</th><th>Poliklinik</th><th>Durum</th><th>İşlemler</th>
+                    </tr>
+                    </thead>
+                    <tbody id="aktifRandevularBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Geçmiş ve Sonuçlanmış Randevularım</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Kod</th><th>Tarih</th><th>Saat</th><th>Branş</th><th>Doktor</th><th>Durum</th><th>Not / Açıklama</th><th>Detay</th>
+                    </tr>
+                    </thead>
+                    <tbody id="gecmisRandevularBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="doktorAraPanel" class="card tab-panel">
+        <h2 class="card-title">Doktor Arama</h2>
+        <div class="grid-3">
+            <div class="form-group">
+                <label for="dArama">Ad, Soyad veya Branş</label>
+                <input id="dArama" placeholder="Örn: Ahmet, Kardiyoloji...">
+            </div>
+            <div class="form-group">
+                <label for="dBransFiltre">Branş Filtresi</label>
+                <select id="dBransFiltre"></select>
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn" onclick="doktorlariAra()">Ara</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Sicil No</th><th>Doktor</th><th>Branş</th><th>Poliklinik Odası</th><th>Muayene Süresi</th><th>İşlem</th></tr>
+                </thead>
+                <tbody id="doktorSonucBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="profilPanel" class="card tab-panel">
+        <h2 class="card-title">Profil ve İletişim Bilgilerim</h2>
+        <form id="profilForm">
+            <div class="grid-3">
+                <div class="form-group"><label>Hasta No</label><input id="pHastaNo" disabled></div>
+                <div class="form-group"><label>T.C. Kimlik No</label><input id="pTc" disabled></div>
+                <div class="form-group"><label>Kullanıcı Adı</label><input id="pKullaniciAdi" disabled></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label for="pAd">Ad</label><input id="pAd" required></div>
+                <div class="form-group"><label for="pSoyad">Soyad</label><input id="pSoyad" required></div>
+                <div class="form-group"><label for="pEmail">E-posta</label><input id="pEmail" type="email" required></div>
+                <div class="form-group"><label for="pTelefon">Telefon</label><input id="pTelefon" required></div>
+                <div class="form-group"><label for="pDogum">Doğum Tarihi</label><input id="pDogum" type="date"></div>
+                <div class="form-group">
+                    <label for="pCinsiyet">Cinsiyet</label>
+                    <select id="pCinsiyet">
+                        <option value="">Seçiniz</option>
+                        <option value="Kadın">Kadın</option>
+                        <option value="Erkek">Erkek</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="pKan">Kan Grubu</label><input id="pKan"></div>
+                <div class="form-group"><label for="pAdres">Adres</label><input id="pAdres"></div>
+            </div>
+            <div class="form-group">
+                <label for="pYeniSifre">Yeni Şifre (Değiştirmek istemiyorsanız boş bırakın)</label>
+                <input id="pYeniSifre" type="password" minlength="4">
+            </div>
+            <button type="submit" class="btn">Bilgilerimi Güncelle</button>
+        </form>
+    </section>
+
+    <section id="bildirimPanel" class="card tab-panel">
+        <h2 class="card-title">Randevu Bildirimlerim</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Tarih</th><th>Olay</th><th>Mesaj</th><th>Durum</th></tr></thead>
+                <tbody id="bildirimBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="detayModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3 class="card-title" id="modalBaslik">Randevu Detayı</h3>
+        <div id="modalIcerik"></div>
+        <div style="margin-top:16px; text-align:right;">
+            <button type="button" class="btn btn-outline" onclick="modalKapat()">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/api.js?v=3"></script>
+<script src="/js/hasta.js?v=3"></script>
+</body>
+</html>

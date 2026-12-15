@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personel Yönetim Paneli | Hastane Randevu Sistemi</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-brand">
+        <h1>Hastane Yönetim ve Personel Paneli</h1>
+        <span id="personelUstBilgi">Yükleniyor...</span>
+    </div>
+    <div class="topbar-user">
+        <span id="kullaniciEtiket"></span>
+        <button class="btn btn-outline btn-sm" style="color:#fff; border-color:#fff;" onclick="API.cikisYap()">Çıkış</button>
+    </div>
+</header>
+
+<main class="container">
+    <div id="personelMesaj" class="alert"></div>
+
+    <div class="tabs" id="personelTabs">
+        <button class="tab-btn active" data-tab="yogunlukPanel">Yoğunluk ve Kurallar</button>
+        <button class="tab-btn" data-tab="randevuYonetimPanel">Randevular</button>
+        <button class="tab-btn" data-tab="hastaYonetimPanel">Hasta Yönetimi</button>
+        <button class="tab-btn" data-tab="doktorYonetimPanel">Doktor ve Takvim Yönetimi</button>
+        <button class="tab-btn" data-tab="bransYonetimPanel">Branşlar</button>
+        <button class="tab-btn" data-tab="logPanel">Sistem Bildirim Logları</button>
+    </div>
+
+    <section id="yogunlukPanel" class="tab-panel active">
+        <div class="card">
+            <h2 class="card-title">Doktor Çalışma Saatleri ve Randevu Yoğunluğu</h2>
+            <div class="grid-3" style="margin-bottom:12px;">
+                <div class="form-group">
+                    <label for="yTarih">Tarih</label>
+                    <input id="yTarih" type="date">
+                </div>
+                <div class="form-group" style="display:flex; align-items:flex-end;">
+                    <button type="button" class="btn" onclick="yogunlukYukle()">Raporu Getir</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Doktor</th><th>Branş</th><th>Poliklinik</th><th>Çalışma Saati</th>
+                        <th>Planlanan</th><th>Tamamlanan</th><th>Gelmedi</th><th>İptal</th><th>Kalan Slot</th><th>Doluluk</th>
+                    </tr>
+                    </thead>
+                    <tbody id="yogunlukBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Sistem Randevu Kuralları (Singleton: SistemKuralYoneticisi)</h2>
+            <form id="kuralForm" class="grid-3">
+                <div class="form-group">
+                    <label for="kSlot">Varsayılan Slot Süresi (dk)</label>
+                    <input id="kSlot" type="number" min="15" max="120" required>
+                </div>
+                <div class="form-group">
+                    <label for="kIleriGun">Maksimum İleri Randevu Günü</label>
+                    <input id="kIleriGun" type="number" min="1" max="365" required>
+                </div>
+                <div class="form-group">
+                    <label for="kMaksGunluk">Hasta Günlük Maks. Aktif Randevu</label>
+                    <input id="kMaksGunluk" type="number" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="kTekBrans">Aynı Gün Aynı Branş Tek Randevu</label>
+                    <select id="kTekBrans">
+                        <option value="true">Evet (Kısıtlı)</option>
+                        <option value="false">Hayır</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display:flex; align-items:flex-end;">
+                    <button type="submit" class="btn btn-accent">Kuralları Güncelle</button>
+                </div>
+                <div class="form-group" style="display:flex; align-items:flex-end;">
+                    <span id="singletonHash" class="muted"></span>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section id="randevuYonetimPanel" class="card tab-panel">
+        <h2 class="card-title">Randevu Filtreleme ve Takip</h2>
+        <div class="grid-3" style="margin-bottom:12px;">
+            <div class="form-group">
+                <label for="fDoktor">Doktor</label>
+                <select id="fDoktor"></select>
+            </div>
+            <div class="form-group">
+                <label for="fHasta">Hasta</label>
+                <select id="fHasta"></select>
+            </div>
+            <div class="form-group">
+                <label for="fBaslangic">Başlangıç Tarihi</label>
+                <input id="fBaslangic" type="date">
+            </div>
+            <div class="form-group">
+                <label for="fBitis">Bitiş Tarihi</label>
+                <input id="fBitis" type="date">
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+                <button type="button" class="btn" onclick="randevulariListele()">Filtrele</button>
+                <button type="button" class="btn btn-outline" onclick="filtreSifirla()">Sıfırla</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kod</th><th>Tarih</th><th>Saat</th><th>Hasta</th><th>Doktor</th><th>Branş</th><th>Durum</th><th>İşlem</th>
+                </tr>
+                </thead>
+                <tbody id="personelRandevuBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="hastaYonetimPanel" class="tab-panel">
+        <div class="card">
+            <h2 class="card-title">Yeni Hasta Kaydı Oluştur</h2>
+            <form id="yeniHastaForm">
+                <div class="grid-3">
+                    <div class="form-group"><label>Kullanıcı Adı</label><input id="yhKullaniciAdi" required></div>
+                    <div class="form-group"><label>Şifre</label><input id="yhSifre" type="password" value="123456" required></div>
+                    <div class="form-group"><label>T.C. Kimlik No</label><input id="yhTc" pattern="\d{11}" maxlength="11" required></div>
+                    <div class="form-group"><label>Ad</label><input id="yhAd" required></div>
+                    <div class="form-group"><label>Soyad</label><input id="yhSoyad" required></div>
+                    <div class="form-group"><label>E-posta</label><input id="yhEmail" type="email" required></div>
+                    <div class="form-group"><label>Telefon</label><input id="yhTelefon" required></div>
+                    <div class="form-group"><label>Kan Grubu</label><input id="yhKan" placeholder="Örn: A Rh+"></div>
+                    <div class="form-group"><label>Adres</label><input id="yhAdres"></div>
+                </div>
+                <button type="submit" class="btn btn-accent">Hasta Oluştur</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Hasta Arama ve Kayıt Yönetimi</h2>
+            <div class="grid-2" style="margin-bottom:12px;">
+                <div class="form-group"><input id="hArama" placeholder="Ad, soyad, hasta no veya T.C. ile ara..."></div>
+                <div><button type="button" class="btn" onclick="hastalariYukle()">Hasta Ara</button></div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Hasta No</th><th>Ad Soyad</th><th>T.C.</th><th>Telefon</th><th>E-posta</th><th>Durum</th><th>İşlem</th></tr></thead>
+                    <tbody id="hastaListeBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="doktorYonetimPanel" class="tab-panel">
+        <div class="card">
+            <h2 class="card-title">Yeni Doktor Kaydı Oluştur</h2>
+            <form id="yeniDoktorForm">
+                <div class="grid-3">
+                    <div class="form-group"><label>Kullanıcı Adı</label><input id="ydKullaniciAdi" required></div>
+                    <div class="form-group"><label>Şifre</label><input id="ydSifre" type="password" value="123456" required></div>
+                    <div class="form-group"><label>T.C. Kimlik No</label><input id="ydTc" pattern="\d{11}" maxlength="11" required></div>
+                    <div class="form-group"><label>Ünvan</label><input id="ydUnvan" value="Uzm. Dr." required></div>
+                    <div class="form-group"><label>Ad</label><input id="ydAd" required></div>
+                    <div class="form-group"><label>Soyad</label><input id="ydSoyad" required></div>
+                    <div class="form-group"><label>E-posta</label><input id="ydEmail" type="email" required></div>
+                    <div class="form-group"><label>Telefon</label><input id="ydTelefon" required></div>
+                    <div class="form-group"><label>Branş</label><select id="ydBrans" required></select></div>
+                    <div class="form-group"><label>Poliklinik Odası</label><input id="ydOda" placeholder="Örn: Poliklinik A-105"></div>
+                    <div class="form-group"><label>Muayene Süresi (dk)</label><input id="ydSure" type="number" value="30" min="15" max="120"></div>
+                </div>
+                <button type="submit" class="btn btn-accent">Doktor Oluştur</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Doktor Listesi ve Arama</h2>
+            <div class="grid-3" style="margin-bottom:12px;">
+                <div class="form-group"><input id="dokArama" placeholder="Doktor adı, sicil no veya branş..."></div>
+                <div class="form-group"><select id="dokBransFiltre"></select></div>
+                <div><button type="button" class="btn" onclick="doktorlariYukle()">Ara</button></div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Sicil</th><th>Doktor</th><th>Branş</th><th>Oda</th><th>Süre</th><th>Durum</th><th>İşlem</th></tr></thead>
+                    <tbody id="doktorListeBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="bransYonetimPanel" class="tab-panel">
+        <div class="card">
+            <h2 class="card-title">Yeni Branş / Poliklinik Tanımla</h2>
+            <form id="yeniBransForm" class="grid-3">
+                <div class="form-group"><label>Branş Adı</label><input id="bAd" required></div>
+                <div class="form-group"><label>Poliklinik Adı</label><input id="bPoliklinik" required></div>
+                <div class="form-group"><label>Varsayılan Süre (dk)</label><input id="bSure" type="number" value="30" min="15" max="120" required></div>
+                <div class="form-group"><label>Açıklama</label><input id="bAciklama"></div>
+                <div class="form-group" style="display:flex; align-items:flex-end;">
+                    <button type="submit" class="btn btn-accent">Branş Ekle</button>
+                </div>
+            </form>
+        </div>
+        <div class="card">
+            <h2 class="card-title">Kayıtlı Branşlar</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Branş</th><th>Poliklinik</th><th>Varsayılan Süre</th><th>Açıklama</th></tr></thead>
+                    <tbody id="bransListeBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="logPanel" class="card tab-panel">
+        <h2 class="card-title">Observer Bildirim ve Sistem Denetim Logları</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Tarih</th><th>Kanal</th><th>Olay</th><th>Mesaj</th></tr></thead>
+                <tbody id="logBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="takvimModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:720px;">
+        <h3 class="card-title" id="takvimModalBaslik">Doktor Çalışma Takvimi</h3>
+        <input type="hidden" id="tmDoktorId">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Gün</th><th>Aktif</th><th>Başlangıç</th><th>Bitiş</th><th>Öğle Baş.</th><th>Öğle Bit.</th></tr></thead>
+                <tbody id="tmBody"></tbody>
+            </table>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" onclick="takvimModalKapat()">Kapat</button>
+            <button type="button" class="btn btn-accent" onclick="doktorTakvimiKaydet()">Takvimi Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/api.js?v=2"></script>
+<script src="/js/personel.js?v=2"></script>
+</body>
+</html>

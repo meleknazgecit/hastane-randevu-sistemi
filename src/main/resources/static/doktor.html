@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doktor Paneli | Hastane Randevu Sistemi</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-brand">
+        <h1>Doktor Muayene ve Takvim Paneli</h1>
+        <span id="doktorUstBilgi">Yükleniyor...</span>
+    </div>
+    <div class="topbar-user">
+        <span id="kullaniciEtiket"></span>
+        <button class="btn btn-outline btn-sm" style="color:#fff; border-color:#fff;" onclick="API.cikisYap()">Çıkış</button>
+    </div>
+</header>
+
+<main class="container">
+    <div id="doktorMesaj" class="alert"></div>
+
+    <div class="tabs" id="doktorTabs">
+        <button class="tab-btn active" data-tab="takvimPanel">Randevu Takvimim</button>
+        <button class="tab-btn" data-tab="calismaSaatleriPanel">Branş ve Çalışma Saatlerim</button>
+        <button class="tab-btn" data-tab="bildirimPanel">Bildirimler</button>
+    </div>
+
+    <section id="takvimPanel" class="card tab-panel active">
+        <h2 class="card-title">Günlük / Haftalık Randevu Takvimim</h2>
+        <div class="grid-3" style="margin-bottom:12px;">
+            <div class="form-group">
+                <label for="tTip">Görünüm Tipi</label>
+                <select id="tTip">
+                    <option value="gunluk">Günlük Takvim</option>
+                    <option value="haftalik">Haftalık Takvim (7 Gün)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tTarih">Başlangıç Tarihi</label>
+                <input id="tTarih" type="date">
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn" onclick="randevuTakvimiYukle()">Takvimi Getir</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kod</th><th>Tarih</th><th>Saat</th><th>Hasta</th><th>Hasta No / Tel</th><th>Kan Grubu</th><th>Şikayet</th><th>Durum</th><th>İşlem</th>
+                </tr>
+                </thead>
+                <tbody id="doktorRandevuBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="calismaSaatleriPanel" class="tab-panel">
+        <div class="card">
+            <h2 class="card-title">Branş ve Poliklinik Bilgilerim</h2>
+            <div id="doktorBilgiKutusu" class="grid-3"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Haftalık Çalışma Günleri ve Saat Aralıklarım</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Gün</th><th>Aktif</th><th>Başlangıç</th><th>Bitiş</th><th>Öğle Başlangıç</th><th>Öğle Bitiş</th>
+                    </tr>
+                    </thead>
+                    <tbody id="calismaTakvimBody"></tbody>
+                </table>
+            </div>
+            <div style="margin-top:14px;">
+                <button type="button" class="btn btn-accent" onclick="calismaTakviminiKaydet()">Çalışma Saatlerini Kaydet</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="bildirimPanel" class="card tab-panel">
+        <h2 class="card-title">Doktor Bildirimleri</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Tarih</th><th>Olay</th><th>Mesaj</th><th>Durum</th></tr></thead>
+                <tbody id="bildirimBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="durumModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3 class="card-title" id="durumModalBaslik">Randevu Durumu Güncelle</h3>
+        <input type="hidden" id="mRandevuId">
+        <div class="form-group">
+            <label for="mHedefDurum">Yeni Durum</label>
+            <select id="mHedefDurum"></select>
+        </div>
+        <div class="form-group">
+            <label for="mMuayeneNotu">Muayene Notu / Açıklama (İsteğe Bağlı)</label>
+            <textarea id="mMuayeneNotu" rows="3" placeholder="Muayene bulgusu, açıklama veya iptal nedeni..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" onclick="durumModalKapat()">Vazgeç</button>
+            <button type="button" class="btn btn-accent" onclick="durumGuncelleKaydet()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/doktor.js"></script>
+</body>
+</html>

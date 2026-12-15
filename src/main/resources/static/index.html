@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hastane Randevu Yönetim Sistemi | Giriş</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-brand">
+        <h1>Hastane Randevu Yönetim Sistemi</h1>
+        <span>Kırklareli Üniversitesi | PRJ-3</span>
+    </div>
+</header>
+
+<main class="auth-wrapper">
+    <div id="authMesaj" class="alert"></div>
+
+    <div class="tabs" id="authTabs">
+        <button class="tab-btn active" data-tab="girisPanel">Sisteme Giriş</button>
+        <button class="tab-btn" data-tab="kayitPanel">Hasta Kayıt</button>
+    </div>
+
+    <section id="girisPanel" class="card tab-panel active">
+        <h2 class="card-title">Kullanıcı Girişi</h2>
+        <form id="girisForm">
+            <div class="form-group">
+                <label for="girisKimligi">Kullanıcı Adı, E-posta veya Hasta No</label>
+                <input id="girisKimligi" required placeholder="Örn: hasta.ayse, dr.ahmet, personel">
+            </div>
+            <div class="form-group">
+                <label for="girisSifre">Şifre</label>
+                <input id="girisSifre" type="password" required placeholder="••••••">
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">Giriş Yap</button>
+        </form>
+
+        <div class="demo-box">
+            <strong>Hazır Demo Hesapları (Şifre: 123456)</strong>
+            <div class="demo-btns">
+                <button type="button" class="btn btn-outline btn-sm" onclick="demoDoldur('hasta.ayse')">Hasta (Ayşe)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="demoDoldur('dr.ahmet')">Doktor (Dr. Ahmet)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="demoDoldur('personel')">Personel (Zeynep)</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="kayitPanel" class="card tab-panel">
+        <h2 class="card-title">Yeni Hasta Kaydı</h2>
+        <form id="kayitForm">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="kKullaniciAdi">Kullanıcı Adı</label>
+                    <input id="kKullaniciAdi" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="kSifre">Şifre</label>
+                    <input id="kSifre" type="password" required minlength="4">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="kAd">Ad</label>
+                    <input id="kAd" required>
+                </div>
+                <div class="form-group">
+                    <label for="kSoyad">Soyad</label>
+                    <input id="kSoyad" required>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="kEmail">E-posta</label>
+                    <input id="kEmail" type="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="kTelefon">Telefon</label>
+                    <input id="kTelefon" required placeholder="05XX...">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="kTc">T.C. Kimlik No (11 Hane)</label>
+                    <input id="kTc" required pattern="\d{11}" maxlength="11">
+                </div>
+                <div class="form-group">
+                    <label for="kDogum">Doğum Tarihi</label>
+                    <input id="kDogum" type="date">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="kCinsiyet">Cinsiyet</label>
+                    <select id="kCinsiyet">
+                        <option value="">Seçiniz</option>
+                        <option value="Kadın">Kadın</option>
+                        <option value="Erkek">Erkek</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="kKan">Kan Grubu</label>
+                    <select id="kKan">
+                        <option value="">Seçiniz</option>
+                        <option value="A Rh+">A Rh+</option>
+                        <option value="A Rh-">A Rh-</option>
+                        <option value="B Rh+">B Rh+</option>
+                        <option value="B Rh-">B Rh-</option>
+                        <option value="AB Rh+">AB Rh+</option>
+                        <option value="0 Rh+">0 Rh+</option>
+                        <option value="0 Rh-">0 Rh-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="kAdres">Adres</label>
+                <input id="kAdres">
+            </div>
+            <button type="submit" class="btn btn-accent" style="width: 100%;">Kayıt Ol ve Giriş Yap</button>
+        </form>
+    </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+    const mevcut = API.kullaniciAl();
+    if (API.tokenAl() && mevcut) {
+        API.rolSayfasinaYonlendir(mevcut.rol);
+    }
+
+    API.sekmeAyarla("#authTabs");
+
+    function demoDoldur(kullaniciAdi) {
+        document.getElementById("girisKimligi").value = kullaniciAdi;
+        document.getElementById("girisSifre").value = "123456";
+    }
+
+    document.getElementById("girisForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        API.mesajTemizle("authMesaj");
+        try {
+            const sonuc = await API.istek("/api/auth/giris", {
+                method: "POST",
+                body: JSON.stringify({
+                    girisKimligi: document.getElementById("girisKimligi").value,
+                    sifre: document.getElementById("girisSifre").value
+                })
+            });
+            API.oturumKaydet(sonuc.token, sonuc.kullanici);
+            API.rolSayfasinaYonlendir(sonuc.kullanici.rol);
+        } catch (err) {
+            API.mesajGoster("authMesaj", err.message, "error");
+        }
+    });
+
+    document.getElementById("kayitForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        API.mesajTemizle("authMesaj");
+        try {
+            const sonuc = await API.istek("/api/auth/kayit", {
+                method: "POST",
+                body: JSON.stringify({
+                    kullaniciAdi: document.getElementById("kKullaniciAdi").value,
+                    sifre: document.getElementById("kSifre").value,
+                    ad: document.getElementById("kAd").value,
+                    soyad: document.getElementById("kSoyad").value,
+                    email: document.getElementById("kEmail").value,
+                    telefon: document.getElementById("kTelefon").value,
+                    tcKimlikNo: document.getElementById("kTc").value,
+                    dogumTarihi: document.getElementById("kDogum").value || null,
+                    cinsiyet: document.getElementById("kCinsiyet").value || null,
+                    kanGrubu: document.getElementById("kKan").value || null,
+                    adres: document.getElementById("kAdres").value || null
+                })
+            });
+            API.oturumKaydet(sonuc.token, sonuc.kullanici);
+            API.rolSayfasinaYonlendir(sonuc.kullanici.rol);
+        } catch (err) {
+            API.mesajGoster("authMesaj", err.message, "error");
+        }
+    });
+</script>
+</body>
+</html>
