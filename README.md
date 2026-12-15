@@ -382,4 +382,4 @@ sequenceDiagram
 | Ad Soyad | Öğrenci Numarası | GitHub Profili |
 | :--- | :--- | :--- |
 | Eda Erol | 1240505002 | `https://github.com/edaaerol` |
-| Melek Naz Geçit | 1240505015 | `https://github.com/melejnazgecit` |
+| Melek Naz Geçit | 1240505015 | `https://github.com/meleknazgecit` |
